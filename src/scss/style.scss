@@ -1,0 +1,237 @@
+// start
+@use "base/materialize";
+
+@use "base/typography";
+@use "base/colors";
+@use "base/utility";
+
+@use "layout/html-body";
+@use "layout/main-nav";
+@use "layout/footer";
+@use "layout/adm-nav";
+@use "layout/forms";
+@use "layout/images";
+
+@use "pages/events";
+@use "pages/albums";
+@use "pages/repertoire";
+@use "pages/contact";
+@use "pages/media";
+
+@use "animations/autolpay-header-gallery";
+
+// custom
+
+@use "pages/simple-page";
+@use "pages/news";
+@use "pages/event-item";
+@use "pages/news-item";
+@use "pages/gallery";
+@use "pages/quotes";
+@use "pages/for-press";
+@use "pages/person";
+// header {
+//   display: none;
+// }
+
+// .events_itm__info-icons {
+//   .events_itm_image_narrow {
+//     padding: 10px;
+//     img {
+//       border-radius: 5px;
+//     }
+//   }
+//   .events_itm_button_simple {
+//     text-align: right;
+//   }
+//   .events_itm_button_simple--double.events_itm_button_simple {
+//     display: flex;
+//     align-items: center;
+//     .events_itm_button_simple__read-more {
+//       width: 50%;
+//       text-align: right;
+//     }
+//   }
+// }
+
+// .events_itm_button_simple__read-more {
+//   font-size: 16px;
+//   line-height: 1.5;
+//   color: var(--color_1);
+// }
+
+// .events_itm_info__wrapper {
+//   margin-top: 20px;
+// }
+
+// .events_itm_info__container {
+//   display: flex;
+//   margin-bottom: 4px;
+// }
+// .events_itm_info__main-text {
+//   font-weight: bold;
+// }
+
+// .events_itm_info__icon {
+//   margin-right: 10px;
+//   svg {
+//     width: 24px;
+//     height: 24px;
+//   }
+// }
+
+// .events_itm_date-block {
+//   position: absolute;
+//   z-index: 100;
+//   background: var(--color_1);
+//   padding: 8px 20px;
+//   border-radius: 10px;
+//   top: 15px;
+//   right: 15px;
+//   text-align: center;
+//   &__day {
+//     font-weight: 700;
+//     margin-bottom: -7px;
+//   }
+
+//   &__month {
+//   }
+// }
+
+// .inc__past-event--index .events_itm_date-block {
+//   opacity: 0.6;
+//   &:after {
+//     content: "";
+//     width: 72px;
+//     height: 16px;
+//     border-bottom: 2px solid black;
+//     -webkit-transform: translateY(-35px) translateX(-32px) rotate(37deg);
+//     position: absolute;
+//   }
+// }
+
+.inc__event-card {
+  display: flex;
+
+  max-width: 720px;
+  margin: 0 auto 50px auto;
+  margin-top: 60px;
+}
+.inc__event-card__img {
+  width: 40%;
+}
+.concert-card__info {
+  width: 60%;
+  .btn.btn-simple {
+    width: fit-content;
+  }
+}
+
+.concert-card__action {
+  display: flex;
+  gap: 20px;
+}
+.inc__event-card__img img {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.inc__event-card .event_page_title {
+  display: none;
+}
+.inc__event-card__venue-info {
+  margin-bottom: 10px;
+  font-size: 1.2em;
+  color: var(--color_1);
+}
+.inc__event-card__title {
+  margin-bottom: 26px;
+  margin-bottom: 30px;
+  text-transform: uppercase;
+  font-size: 22px;
+}
+
+.inc__event-card__date,
+.inc__event-card__location {
+  margin-bottom: 25px;
+}
+.inc__event-card__date {
+  color: var(--color_1);
+}
+
+.concert-card__info .event_page_text .content_text {
+  font-size: 1em;
+  line-height: unset;
+}
+
+.events_46 .events_item,
+.calendar_filter_wrapper {
+  // display: none;
+}
+.events_46 .content_wrapper_wide {
+  background: none !important;
+}
+
+.inc__ajax-loading {
+  margin-bottom: 100vh;
+}
+
+.inc__event-card--wrapper {
+  opacity: 0;
+  transition: 1s;
+}
+
+@media (max-width: 759px) {
+  .inc__new-calendar--year--container {
+    flex-direction: column;
+  }
+
+  .inc__new-calendar--year {
+    padding: 0 10px;
+    height: 50px;
+    line-height: 50px;
+  }
+  .inc__event-card {
+    flex-direction: column;
+  }
+
+  .inc__event-card__img {
+    width: 100%;
+  }
+  .concert-card__info {
+    width: 100%;
+  }
+}
+
+.event_page_text__artist-title,
+.event_page_text__program-title {
+  text-transform: uppercase;
+}
+.event_page_text__artist-list,
+.event_page_text {
+  margin-left: 40px;
+  margin-top: 15px;
+  margin-bottom: 15px;
+}
+.inc__event-card__program {
+  .events_itm_persons__person {
+    display: block;
+  }
+
+  .events_itm_persons__name {
+    font-weight: bold;
+  }
+}
+
+.concert-card__action {
+  display: flex;
+  align-items: center;
+
+  gap: 30px;
+}
+
+.events_section_title {
+  text-align: center;
+}

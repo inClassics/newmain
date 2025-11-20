@@ -1,0 +1,29 @@
+@media screen and (max-width: 767px) {
+  .media_item_name,
+  .media_item_text {
+    text-align: center;
+  }
+}
+
+/* MEDIA PAGE WITH EMBED CODE */
+
+@media (min-width: 868px) {
+  .simple_page_56 .content_block {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .simple_page_56 .content_block .article_content_block {
+    flex: 50%;
+    padding-right: 20px;
+    margin-top: 60px !important;
+  }
+
+  .simple_page_56 .article_content_block + .article_content_block {
+    margin-top: 0;
+  }
+}
+.simple_page_56 .article_page_title {
+  margin-bottom: -160px;
+}

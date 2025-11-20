@@ -1,0 +1,202 @@
+/****************** VAR *******************/
+:root {
+	--body_bg	:	#ffffff;
+	--text_color:	#000000;
+
+	--color_0	:	#000000;
+	--color_1	: 	#ffc756;
+	--color_2	: 	#faedd3;
+	
+	--color_3	: 	#c4c4c4;
+	--color_4	: 	#e5e6e7;
+	--color_5	: 	#dbdfe7;
+	--color_6	: 	f9a700;
+
+	--color_1_1	:	#e5a523;
+	--color_1_2	:	#F9A700;
+
+}
+/****************** VAR - END *******************/
+
+*{margin: 0;padding: 0;}
+html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, 
+p, blockquote, pre, a, abbr, acronym, address, big, cite, code, del, 
+dfn, em, img, ins, kbd, q, s, samp, small, strike, strong, sub, sup, 
+tt, var, b, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, 
+legend, table, caption, tbody, tfoot, thead, tr, th, td, article, aside, 
+canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, 
+nav, output, ruby, section, summary, time, mark, audio, video {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	vertical-align: top;
+}
+input, select, textarea, button {font-family: 'Gilroy';-webkit-box-sizing: border-box; -moz-box-sizing: border-box; box-sizing: border-box;}
+textarea{max-width: 100%; min-width: 100%;}
+input:focus, select:focus, textarea:focus, button:focus {outline:none;}
+
+
+/****************** GENERAL *******************/
+
+html {}
+body {font-size: 16px;}
+img {max-width: 100%;}
+img[src=""] {visibility: hidden;}
+iframe, video, object, embed {max-width: 100%;}
+
+::-webkit-scrollbar {width: 6px;}
+::-webkit-scrollbar-track {
+	background: transparent;
+	transition: all 0.5s ease-in-out;
+}
+::-webkit-scrollbar-thumb {
+	background: #336699;
+	transition: all 0.5s ease-in-out;
+}
+::-webkit-scrollbar-thumb:hover {background: #336699;}
+.horisontal_noscroll {overflow: auto;}
+.horisontal_noscroll::-webkit-scrollbar {width: 6px;height: 0px;}
+.horisontal_noscroll::-webkit-scrollbar-track {background: #ffff00;}
+.horisontal_noscroll::-webkit-scrollbar-thumb {background: #336699;}
+
+/*scrollbar end*/
+
+a {
+	color: var(--text_color);
+	transition: all 0.1s ease-in-out;
+	text-decoration:none;
+	user-select:none;
+	cursor: pointer;
+}
+
+a:hover {text-decoration:none;}
+
+a.btn.btn-simple:link,		.btn.btn-simple,
+a.btn.btn-simple:visited,	.btn.btn-simple:visited		{
+	color:var(--color_1);
+	border:2px solid var(--color_1);
+	background:transparent;
+	font-size:1.1rem;
+	font-weight:bold;
+	text-transform:uppercase;
+	height:auto;
+	line-height:135%;
+	padding:12px 20px;
+	box-shadow:none;
+}
+a.btn.btn-simple:hover,		.btn.btn-simple:hover		{background: var(--color_1);color:#fff;}
+a.btn.btn-simple:active,	.btn.btn-simple:active		{}
+a.btn.btn-simple.disabled,	.btn.btn-simple:disabled	{cursor:default;opacity: 0.5;}
+
+a.btn.btn-simple-filled:link,		.btn.btn-simple-filled,
+a.btn.btn-simple-filled:visited,	.btn.btn-simple-filled:visited		{
+	color:var(--color_1);
+	border:2px solid var(--color_2);
+	background:var(--color_2);
+	font-size:1.1rem;
+	font-weight:bold;
+	text-transform:uppercase;
+	height:auto;
+	line-height:135%;
+	padding:12px 20px;
+	box-shadow:none;
+}
+a.btn.btn-simple-filled:hover,		.btn.btn-simple-filled:hover	{background: var(--color_1);color:#fff;}
+a.btn.btn-simple-filled:active,		.btn.btn-simple-filled:active	{}
+a.btn.btn-simple-filled.disabled,	.btn.btn-simple-filled:disabled	{cursor:default;opacity: 0.5;}
+
+a.btn.btn-block, .btn.btn-block {
+	display:block;width:100%;
+	-webkit-box-sizing: border-box; -moz-box-sizing: border-box; box-sizing: border-box;
+}
+
+.btn-container {margin-top: 30px;}
+.text-center {text-align:center;}
+
+.form_result {text-align:center;}
+.form_result>*{margin-bottom: 15px;font-size:16px;display:none;}
+
+.form_result_success	{color:green;}
+.form_result_error		{color:#c90000;}
+
+.input-field {margin-top:0rem;}
+.input-field>label {color: var(--color_0);}
+input:not([type]):not(.browser-default), input[type=text]:not(.browser-default), input[type=password]:not(.browser-default), input[type=email]:not(.browser-default), input[type=url]:not(.browser-default), input[type=time]:not(.browser-default), input[type=date]:not(.browser-default), input[type=datetime]:not(.browser-default), input[type=datetime-local]:not(.browser-default), input[type=tel]:not(.browser-default), input[type=number]:not(.browser-default), input[type=search]:not(.browser-default), textarea.materialize-textarea {
+	border-color:var(--color_0);
+}
+input:not([type]):not(.browser-default):focus:not([readonly]), input[type=text]:not(.browser-default):focus:not([readonly]), input[type=password]:not(.browser-default):focus:not([readonly]), input[type=email]:not(.browser-default):focus:not([readonly]), input[type=url]:not(.browser-default):focus:not([readonly]), input[type=time]:not(.browser-default):focus:not([readonly]), input[type=date]:not(.browser-default):focus:not([readonly]), input[type=datetime]:not(.browser-default):focus:not([readonly]), input[type=datetime-local]:not(.browser-default):focus:not([readonly]), input[type=tel]:not(.browser-default):focus:not([readonly]), input[type=number]:not(.browser-default):focus:not([readonly]), input[type=search]:not(.browser-default):focus:not([readonly]), textarea.materialize-textarea:focus:not([readonly]) {
+    border-bottom: 1px solid var(--color_0);
+    -webkit-box-shadow: 0 1px 0 0 var(--color_0);
+    box-shadow: 0 1px 0 0 var(--color_0);
+}
+input:not([type]):not(.browser-default):focus:not([readonly])+label, input[type=text]:not(.browser-default):focus:not([readonly])+label, input[type=password]:not(.browser-default):focus:not([readonly])+label, input[type=email]:not(.browser-default):focus:not([readonly])+label, input[type=url]:not(.browser-default):focus:not([readonly])+label, input[type=time]:not(.browser-default):focus:not([readonly])+label, input[type=date]:not(.browser-default):focus:not([readonly])+label, input[type=datetime]:not(.browser-default):focus:not([readonly])+label, input[type=datetime-local]:not(.browser-default):focus:not([readonly])+label, input[type=tel]:not(.browser-default):focus:not([readonly])+label, input[type=number]:not(.browser-default):focus:not([readonly])+label, input[type=search]:not(.browser-default):focus:not([readonly])+label, textarea.materialize-textarea:focus:not([readonly])+label {
+    color: var(--color_0);
+}
+.input-field .prefix.active,.input-field .suffix.active{color:var(--color_0);}
+
+.alerts {
+	position: fixed;
+	right: 0px;
+	top: 55px;
+	z-index: 1000000;
+	max-width: 80%;
+}
+
+.alert+.alert {margin-top: 10px;}
+
+.alert a {color: #fff;}
+
+.alert {
+	font-size: 18px;
+	padding: 10px 15px;
+	padding-right: 55px;
+	background: #f9b632;
+	color: #352402;
+	position: relative;
+	border-radius: 5px;
+	min-width: 150px;
+}
+
+.alert_close {
+	background: #ffd585;
+	position: absolute;
+	top: 0px;
+	right: 0px;
+	padding: 10px;
+	border-radius: 5px 0px 0px 5px;
+}
+
+/****************** LOGIN *******************/
+
+.login_page {}
+.login_page_inner {
+	display: -moz-flex;
+    display: -ms-flex;
+    display: -o-flex;
+    display: -webkit-box;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-pack: justify;
+    -ms-flex-pack: justify;
+    -webkit-justify-content: center;
+    justify-content: center;
+	align-items:center;
+    position: relative;
+    min-height: calc(100vh - 40px);
+	margin:20px 15px;
+}
+.login_page_content {max-width:360px;margin:0px auto;}
+.login_page_content_head {text-align:center;margin:30px 0px;}
+.login_page_link {
+	font-weight:bold;
+	color:var(--color_3);
+	text-transform:uppercase;
+}
+.login_page_link:hover {color:var(--color_1);}
+
+.login_page_content_footer {text-align:center;margin-top:1rem;line-height:100%;}
+.login_page_content_footer img {max-height:50px;margin-top:1rem;}
+
+/****************** LOGIN - END *******************/

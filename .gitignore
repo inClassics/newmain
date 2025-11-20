@@ -1,0 +1,89 @@
+# -----------------------------------------------------------------------------
+# OS-generated files
+# -----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+
+# -----------------------------------------------------------------------------
+# IDE / Editor files
+# -----------------------------------------------------------------------------
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# -----------------------------------------------------------------------------
+# Node / Frontend
+# -----------------------------------------------------------------------------
+node_modules/
+npm-debug.log
+yarn-error.log
+/dist/
+/build/
+/public/build/
+ckfinder/
+ckeditor/
+system/
+
+# -----------------------------------------------------------------------------
+# Composer / PHP
+# -----------------------------------------------------------------------------
+vendor/
+composer.lock
+
+# -----------------------------------------------------------------------------
+# CodeIgniter System
+# -----------------------------------------------------------------------------
+/application/cache/*
+!/application/cache/index.html
+
+/application/logs/*
+!/application/logs/index.html
+
+# Configuration files containing credentials
+/application/config/config_db.php
+/application/config/database.php
+
+/application/config/development/
+/application/config/testing/
+/application/config/production/
+/application/config/local.php
+
+# -----------------------------------------------------------------------------
+# Dynamic user-generated content (DO NOT COMMIT)
+# -----------------------------------------------------------------------------
+/uploads/*
+!/uploads/index.html
+
+/custom/uploads/*
+!/custom/uploads/index.html
+
+# Client-specific images (should not be in Git)
+# but keep placeholder folder
+/custom/images/*
+!/custom/images/index.html
+/custom/php/*
+
+# -----------------------------------------------------------------------------
+# Environment variables
+# -----------------------------------------------------------------------------
+.env
+.env.*
+*.env
+
+# -----------------------------------------------------------------------------
+# Temporary or compiled files
+# -----------------------------------------------------------------------------
+*.log
+*.tmp
+*.temp
+*.swp
+*.bak
+*.orig
+*.cache
+
+# -----------------------------------------------------------------------------
+# macOS/Linux hidden files
+# -----------------------------------------------------------------------------
+._*
+*.un~

@@ -1,0 +1,23 @@
+<?php
+$this->load->model('admin_model');
+$this->langs 				= @$GLOBALS['langs'];
+$this->multi_language		= false;
+$this->multi_language_switch = false;
+$this->unit 				= $this->uri->segment(2);
+$this->view_folder			= 'common';
+$this->view_folder			= $this->unit;
+$this->name_alias			= 'name';
+$this->privileges 			= $this->admin_model->privileges($GLOBALS['current_admin'], $this->unit);
+$this->general_fields		= array('creation_date' => true, 'update_date' => true, 'status' => true);
+$this->sort_info 			= array('field' => 'id', 'type' => 'DESC');
+$this->sortable				= false;
+$this->group_actions		= false;
+$this->width_item			= 6;
+$this->fields				= array();
+$this->fields_lang			= array();
+$this->breadcrumbs			= array();
+$this->fields_tabs['']		= array('name' => @$this->lang->line('adm_content_tab'), 'alias' => '');
+$this->route_filter			= '';
+$this->router_filter_field	= '';
+$this->front_link			= false;
+$this->front_controllers_id	= null;

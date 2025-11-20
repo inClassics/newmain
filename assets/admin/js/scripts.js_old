@@ -1,0 +1,872 @@
+/*************** Files choise - END ***************/
+
+function FileExist(urlToFile) {
+	var xhr = new XMLHttpRequest();
+	xhr.open('HEAD', urlToFile, false);
+	xhr.send();
+	if (xhr.status == "200") {return true;} else {return false;}
+}
+
+function input_choice_CKFinder(type, field_id) {
+	var resourceType 	= 'Images';
+	if (type == 'files') {
+		resourceType 	= 'Files';
+	}
+	
+	var image_url						= $('#'+field_id).val();
+	var start_path						= $('#'+field_id).attr('data-path');
+	var image_dir						= '';
+	var startupPath						= false;
+	var startupFolderExpanded			= false;
+	
+	if (FileExist(image_url) && image_url!='') {
+		var image_dir					= image_url.replace(''+image_url.replace(/^.*[\\\/]/, '')+'', '').replace(/\/$/, '').replace(/(.*?)(images|files)/, '');
+		var startupPath					= resourceType+':/'+decodeURI(image_dir)+'/';
+		var startupFolderExpanded		= true;
+	} else if (typeof start_path !== 'undefined' && start_path !== false) {
+		var startupPath					= resourceType+':/'+decodeURI(start_path)+'/';
+		var startupFolderExpanded		= true;
+	}
+	
+	CKFinder.widget( 'input_choice_modal_content', {
+		resourceType			: resourceType,
+		language				: 'uk',
+		width					: '100%',
+		height					: '100%',
+		chooseFiles				: true,
+		chooseFilesOnDblClick 	: true,
+		startupFolderExpanded 	: startupFolderExpanded,
+		startupPath 			: startupPath,
+		rememberLastFolder 		: false,
+		onInit: function( finder ) {
+			finder.on( 'files:choose', function( evt ) {
+				var file = evt.data.files.first();
+				var output = document.getElementById(field_id);
+				output.value = file.getUrl();
+				
+				$('body').find('#'+field_id).trigger('change');
+				$('#input_choice_modal_content').html('');
+				$('#input_choice_modal').modal('close');
+			} );
+
+			finder.on( 'file:choose:resizedImage', function( evt ) {
+				var output = document.getElementById(field_id);
+				output.value = evt.data.resizedUrl;
+				
+				$('body').find('#'+field_id).trigger('change');
+				$('#input_choice_modal_content').html('');
+				$('#input_choice_modal').modal('close');
+			});
+		}
+	});
+}
+
+function input_choice_change (field) {
+	var url 	= field.val();
+	
+	if (field.closest('.input_choice_block_js').attr('data-type') == 'image') {
+		var thumb 	= false;
+		if (FileExist(url.replace('uploads', 'uploads/images_thumbs'))) {
+			var thumb = url.replace('uploads', 'uploads/images_thumbs');
+		} else if (FileExist(url)) {
+			var thumb = url;
+		}
+		if (thumb) {
+			thumb = $.trim(thumb);
+			if (thumb != $(this).closest('.input_choice_block_js').find('.input_choice_image_js img').attr('src')) {
+				field.closest('.input_choice_block_js').find('.input_choice_image_js').html('<img src="'+thumb+'">');
+				field.closest('.input_choice_block_js').find('.input_choice_clear_js').slideDown(200);
+			}
+		} else {
+			field.closest('.input_choice_block_js').find('.input_choice_image_js').html('');
+			field.closest('.input_choice_block_js').find('.input_choice_clear_js').slideUp(200);
+		}
+	} else if (field.closest('.input_choice_block_js').attr('data-type') == 'file') {
+		if (!FileExist(url)) {url = false;}
+		if (url) {
+			if (url != field.closest('.input_choice_block_js').find('.input_choice_file_js a').attr('href')) {
+				field.closest('.input_choice_block_js').find('.input_choice_file_js').html('<a href="'+url+'" target="_blank" class="btn btn-simple"><i class="material-icons">link</i></a>');
+				field.closest('.input_choice_block_js').find('.input_file_clear').slideDown(200);
+			}
+		} else {
+			field.closest('.input_choice_block_js').find('.input_choice_file_js').html('');
+		}
+	}
+	M.updateTextFields();
+}
+
+$('body').on('click', '.input_choice_link_js', function(e) {
+	e.preventDefault();
+	input_choice_CKFinder($(this).closest('.input_choice_block_js').attr('data-type')+'s', $(this).attr('href').replace(/\#/,'') );
+});
+
+$('body').on('click', '.input_choice_clear_js', function(e) {
+	e.preventDefault();
+	$(this).slideUp(200);
+	$(this).closest('.input_choice_block_js').find('input[type="text"]').val('');
+	$(this).closest('.input_choice_block_js').find('.input_choice_'+$(this).closest('.input_choice_block_js').attr('data-type')+'_js').html('');
+	M.updateTextFields();
+});
+
+$('.input_choice_input_js').keyup(function(e){input_choice_change($(this));});
+$('.input_choice_input_js').change(function(e){input_choice_change($(this));});
+
+
+
+/*************** Multiple files ***************/
+
+function images_choice_CKFinder(images_choice_block_id) {
+	var resourceType 					= 'Images';
+	var startupPath						= false;
+	var startupFolderExpanded			= false;
+	
+	CKFinder.widget( 'input_choice_modal_content', {
+		resourceType			: resourceType,
+		language				: 'uk',
+		width					: '100%',
+		height					: '100%',
+		selectMultiple 			: true,
+		chooseFiles				: true,
+		chooseFilesOnDblClick 	: true,
+		startupFolderExpanded 	: true,
+		rememberLastFolder 		: true,
+		onInit: function( finder ) {
+			finder.on( 'files:choose', function( evt ) {
+				images_counter = 0; $('#'+images_choice_block_id).find('.upload_images_item_js').each(function(){if (parseInt($(this).attr('data-counter'))>images_counter) {images_counter = $(this).attr('data-counter');}});
+				evt.data.files.forEach(function(image){
+					images_counter++; var image_block = ' ';
+					image_block += '<div class="upload_images_item upload_images_item_js" style="display:none;" data-counter="'+images_counter+'">';
+						image_block += '<label class="upload_images_block upload_images_item_handle_js upload_image_show_control">';
+							image_block += '<div class="upload_image_info">';
+								image_block += '<i class="material-icons">collections</i>';
+							image_block += '</div>';
+							image_block += '<i class="upload_loading"></i>';
+							image_block += '<div class="upload_image_narrow">';
+								image_block += '<img src="'+image.getUrl()+'">';
+							image_block += '</div>';
+							image_block += '<a href="#" class="upload_image_delete upload_images_item_delete_js"><i class="material-icons">delete</i></a>';
+							image_block += '<input type="hidden" name="'+$('#'+images_choice_block_id).attr('data-name')+'[images]['+images_counter+']" value="'+image.getUrl()+'">';
+						image_block += '</label>';
+					if ($('#'+images_choice_block_id).attr('data-name-video')) {
+						image_block += '<div class="input-field input-field-narrow">';
+							image_block += '<input type="text" id="'+$('#'+images_choice_block_id).attr('id')+'-'+images_counter+'" class="autocomplete" name="'+$('#'+images_choice_block_id).attr('data-name')+'[images_videos]['+images_counter+']">';
+							image_block += '<label for="'+$('#'+images_choice_block_id).attr('id')+'-'+images_counter+'">Source link</label>';
+						image_block += '</div>';
+					}
+					image_block += '</div>';
+					$('#'+images_choice_block_id).closest('.upload_images_items_js').find('.upload_images_item_no_sort_js').after(image_block);
+					$('#'+images_choice_block_id).closest('.upload_images_items_js').find('.upload_images_item').show(200);
+				});
+				
+				$('#input_choice_modal_content').html('');
+				$('#input_choice_modal').modal('close');
+			} );
+		}
+	});
+}
+
+$('body').on('click', '.images_choice_link_js', function(e) {
+	e.preventDefault();
+	images_choice_CKFinder($(this).closest('.images_choice_block_js').attr('id'));
+});
+
+$('body').on('click', '.images_choice_link_video_add_js', function(e) {
+	e.preventDefault();
+	
+	var images_choice_block_id = $(this).closest('.images_choice_block_js').attr('id');
+	var images_counter = 0;
+	$('#'+images_choice_block_id).find('.upload_images_item_js').each(function(){if (parseInt($(this).attr('data-counter'))>images_counter) {images_counter = $(this).attr('data-counter');}});
+	images_counter++; var image_block = ' ';
+	image_block += '<div class="upload_images_item upload_images_item_js" style="display:none;" data-counter="'+images_counter+'">';
+		image_block += '<label for="'+$('#'+images_choice_block_id).attr('id')+'-'+images_counter+'" class="upload_images_block upload_images_item_handle_js upload_image_show_control">';
+			image_block += '<div class="upload_image_info">';
+				image_block += '<i class="material-icons">play_circle</i>';
+			image_block += '</div>';
+			image_block += '<i class="upload_loading"></i>';
+			image_block += '<div class="upload_image_narrow">';
+				image_block += '<img src="">';
+			image_block += '</div>';
+			image_block += '<a href="#" class="upload_image_delete upload_images_item_delete_js"><i class="material-icons">delete</i></a>';
+			image_block += '<input type="hidden" class="images_choice_image_link_js" name="'+$('#'+images_choice_block_id).attr('data-name')+'[images]['+images_counter+']" value="">';
+		image_block += '</label>';
+		image_block += '<div class="input-field input-field-narrow">';
+			image_block += '<input type="hidden" class="images_choice_code_video_js" name="'+$('#'+images_choice_block_id).attr('data-name')+'[images_videos_source]['+images_counter+']">';
+			image_block += '<input type="text" id="'+$('#'+images_choice_block_id).attr('id')+'-'+images_counter+'" class="autocomplete images_choice_link_video_js" name="'+$('#'+images_choice_block_id).attr('data-name')+'[images_videos]['+images_counter+']">';
+			image_block += '<label for="'+$('#'+images_choice_block_id).attr('id')+'-'+images_counter+'">Source link</label>';
+		image_block += '</div>';
+	image_block += '</div>';
+	$('#'+images_choice_block_id).closest('.upload_images_items_js').find('.upload_images_item_no_sort_js').after(image_block);
+	$('#'+images_choice_block_id).closest('.upload_images_items_js').find('.upload_images_item').show(200);
+});
+
+function youtube_parser(url){
+    var regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+    var match = url.match(regExp);
+    return (match&&match[7].length==11)? match[7] : false;
+}
+
+$('body').on('keyup change', '.images_choice_link_video_js', function(e) {
+	var youtube_code = youtube_parser($(this).val());
+	$(this).closest('.upload_images_item_js').find('.images_choice_image_link_js').val('https://img.youtube.com/vi/'+youtube_code+'/hqdefault.jpg');
+	$(this).closest('.upload_images_item_js').find('.images_choice_code_video_js').val(youtube_code);
+	if (youtube_code) {
+		$(this).closest('.upload_images_item_js').find('.upload_image_narrow img').attr('src','https://img.youtube.com/vi/'+youtube_code+'/sddefault.jpg');
+	} else {
+		$(this).closest('.upload_images_item_js').find('.upload_image_narrow img').attr('src','');
+	}
+	
+	/*/
+	https://img.youtube.com/vi/<insert-youtube-video-id-here>/default.jpg
+	For the high quality version of the thumbnail use a URL similar to this:
+
+	https://img.youtube.com/vi/<insert-youtube-video-id-here>/hqdefault.jpg
+	There is also a medium quality version of the thumbnail, using a URL similar to the HQ:
+
+	https://img.youtube.com/vi/<insert-youtube-video-id-here>/mqdefault.jpg
+	For the standard definition version of the thumbnail, use a URL similar to this:
+
+	https://img.youtube.com/vi/<insert-youtube-video-id-here>/sddefault.jpg
+	For the maximum resolution version of the thumbnail use a URL similar to this:
+
+	https://img.youtube.com/vi/<insert-youtube-video-id-here>/maxresdefault.jpg
+	/*/
+	
+});
+
+/*************** Files choise - END ***************/
+
+/*************** Image upload ***************/
+
+$('.upload_image_input_js').change(function(){
+    var input 	= this;
+    var url 	= input.value;
+	if (input.files && input.files[0]) {
+		var ext = url.substring(url.lastIndexOf('.') + 1).toLowerCase();
+		if ((ext == "gif" || ext == "png" || ext == "jpeg" || ext == "jpg")) {
+			var reader = new FileReader();
+			reader.onload = function (e) {
+				$(input).closest('.upload_image_js').find('.upload_image_img_js').attr('src', e.target.result);
+				$(input).closest('.upload_image_js').find('.upload_image_delete_checkbox_js').prop('checked', false);
+				$(input).closest('.upload_image_js').addClass('upload_image_show_control');
+			}
+			reader.readAsDataURL(input.files[0]);
+		} else {alert_('Це не картинка!');}
+	} else {
+		$(this).closest('.upload_image_js').find('.upload_image_img_js').attr('src', '');
+		$(this).closest('.upload_image_js').removeClass('upload_image_show_control');
+	}
+});
+
+$('.upload_image_delete_js').click(function(e){
+	e.preventDefault();
+	$(this).closest('.upload_image_js').find('.upload_image_img_js').attr('src', '');
+	$(this).closest('.upload_image_js').find('.upload_image_input_js').val('');
+	$(this).closest('.upload_image_js').removeClass('upload_image_show_control');
+	$(this).closest('.upload_image_js').find('.upload_image_delete_checkbox_js').prop('checked', true);
+});
+
+/*************** Image upload - END ***************/
+
+/*************** Images multiple upload ***************/
+
+var multiple_images_counter = 1;
+$('.upload_images_items_js').each(function() {$(this).sortable({handle:'.upload_images_item_handle_js', cancel:'.upload_images_item_no_sort_js', cursor:'move'});});
+
+$('body').on('click', '.upload_images_item_delete_js', function(e){
+	e.preventDefault();
+	$(this).closest('.upload_images_item_js').hide(200, function() { $(this).remove(); } );
+});
+
+$('.upload_images_input_js').change(function(e){
+	e.preventDefault();
+	if (!$(this).hasClass('ajax_sending_js')) {
+		$(this).closest('.upload_images_js').addClass('upload_image_show_control');
+		var formData 		= new FormData;
+		var image_input_id 	= $(this).attr('id');
+		var img_multiple 	= $('#'+image_input_id);
+		var field_info 		= $('#'+image_input_id).closest('.upload_images_js').find('.upload_images_input_field_js').val();
+		
+		var photos_length	= document.getElementById(image_input_id).files.length;
+		if (photos_length>0) {
+			formData.append('image_input_id', image_input_id);
+			formData.append('field_info', field_info);
+			formData.append('name', $(this).attr('data-name'));
+			formData.append('table', $(this).attr('data-table'));
+			for (var x = 0; x < photos_length; x++) {
+				formData.append('images['+x+']', document.getElementById(image_input_id).files[x]);
+			}
+		}
+		
+		$.ajax({
+			url         : admin_folder+'upload_files/upload_images',
+			data		: formData,
+			processData	: false,
+			contentType	: false,
+			dataType	: 'json',
+			type		: 'POST',
+			success: function (data) {
+				if (data.status == 1) {
+					data.images.forEach(function(image){
+						var image_block = ' ';
+						image_block += '<div class="upload_images_item upload_images_item_js" style="display:none;">';
+							image_block += '<label class="upload_images_block upload_image_show_control">';
+								image_block += '<div class="upload_image_info">';
+									image_block += '<i class="material-icons">collections</i>';
+								image_block += '</div>';
+								image_block += '<i class="upload_loading"></i>';
+								image_block += '<div class="upload_image_narrow">';
+									image_block += '<img src="'+image.src+'">';
+								image_block += '</div>';
+								image_block += '<a href="#" class="upload_image_delete upload_images_item_delete_js"><i class="material-icons">delete</i></a>';
+								image_block += '<input type="hidden" name="'+data.name+'['+image.id+']" value="'+image.id+'">';
+							image_block += '</label>';
+						image_block += '</div>';
+						
+						$('#'+data.image_input_id).closest('.upload_images_items_js').find('.upload_images_item_no_sort_js').after(image_block);
+						$('#'+data.image_input_id).closest('.upload_images_items_js').find('.upload_images_item').show(200);
+						multiple_images_counter++;
+					});
+					$('#'+data.image_input_id).closest('.upload_images_js').addClass('download_image_show_control');
+				} else {
+					alert_(data.error);
+				}
+				$('#'+data.image_input_id).closest('.upload_images_js').removeClass('download_image_show_animation');
+			},
+			error: function (data) {
+				$(this).closest('.upload_images_js').removeClass('download_image_show_animation');
+			}
+		});
+		$('#'+image_input_id).val('');
+	}
+});
+
+/*************** Images multiple upload - END ***************/
+
+$('.item_delete_js').click(function(e){
+	if (!window.confirm($(this).attr('data-q'))) {e.preventDefault();return false;}
+});
+$('.item_copy_js').click(function(e){
+	if (!window.confirm($(this).attr('data-q'))) {e.preventDefault();return false;}
+});
+
+$('.item_switch_js').change(function() {
+	var id 		= $(this).attr('data-id');
+	var field 	= $(this).attr('data-field');
+	var status 	= (($(this).is(':checked'))?1:0);
+	$.ajax({
+		url		: admin_folder+'update_info/switch_item',
+		data	: ({table:table, id:id, field:field, status:status}),
+		type	: 'POST',
+		success: function (response) {},
+		error: function(){alert_('No PHP script 3');}
+	});
+});
+
+
+$('.item_switch_info_js').change(function() {
+	var id 		= $(this).attr('data-id');
+	var field 	= $(this).attr('data-field');
+	var value 	= $(this).val();
+	$.ajax({
+		url		: admin_folder+'update_info/switch_info',
+		data	: ({table:table, id:id, field:field, value:value}),
+		type	: 'POST',
+		success: function (response) {},
+		error: function(){alert_('No PHP script 3');}
+	});
+});
+
+$('#items_table').DataTable({
+	scrollY			: "400px",
+	scrollCollapse	: !0,
+	paginate		: false,
+	info			: false,
+	sort			: false,
+	sLength			: false,
+	filter			: false,
+});
+$('.sidenav').sidenav();
+$('.collapsible').collapsible();
+$('.item_form .input-field input[type="text"].autocompleate, .item_form .input-field textarea.materialize-textarea').characterCounter();
+
+$(document).keyup(function(e){
+	if (e.key==="Escape") {
+		
+	}
+});
+
+$(function(){
+	$('.select_2_js').each(function(){
+		$(this).select2({
+			ajax: {
+				dataType	: 'json',
+				type		: 'POST',
+				quietMillis	: 50,
+				url			: admin_folder+'update_info/search_select2',
+				data		: function (data) {
+					return {
+						empty	: $(this).attr('data-empty'),
+						table	: $(this).attr('data-table'),
+						name	: $(this).attr('name'),
+						query	: data.term,
+					};
+				},
+				results: function (data) {
+					alert_(error);
+					return {
+						results: $.map(data, function (item) {
+							return {
+								text: item.completeName,
+								slug: item.slug,
+								id: item.id
+							}
+						})
+					};
+				}
+			}
+		});
+		if ($(this).hasClass('select_2_multiple_js')) {
+			$(this).parent().find('.select2-selection__rendered').sortable({
+				containment: 'parent',
+				update: function() {
+					var new_options = '';
+					$(this).find('li').each(function(){
+						new_options += $(this).closest('.form_input_item_js').find('select option:contains(\''+$(this).attr('title')+'\')').prop('outerHTML');
+					});
+					$(this).closest('.form_input_item_js').find('select').html(new_options);
+					$(this).closest('.form_input_item_js').find('select').find('option').attr('selected', 'selected');
+					$(this).closest('.form_input_item_js').find('select').trigger('change.select2');
+				}
+			});
+		}
+	});
+	if ($('.datepicker_js').length>0) {
+		var datepicker_options = {
+			format		: 'dd.mm.yyyy',
+			selectMonths: true,
+			dismissable	: false,
+			autoClose	: true,
+			onClose		: function() {
+				var elem = $('#'+this.el.id);
+				if (elem.hasClass('datepicker_mounted_js')) {
+					elem.datepicker('destroy').removeClass('datepicker_mounted_js').removeClass('datepicker_selected_js');
+				}
+			},
+		};
+		
+		$('.datepicker_js').on('click focus', function(e) {
+			if ($(this).hasClass('datepicker_mounted_js')) {
+				$(this).datepicker('close').datepicker('destroy').removeClass('datepicker_mounted_js');
+			}
+		});
+		
+		$('.datepicker_show_js').click(function(e) {
+			e.preventDefault();
+			var datetime_picker = $(this).closest('.datepicker_block_js').find('.datepicker_js');
+			datetime_picker.addClass('datepicker_mounted_js').datepicker(datepicker_options).datepicker('open');
+		});
+	}
+	if ($('.datetime_picker_js').length>0) {
+		var datetime_picker_options = {
+			format		: 'dd.mm.yyyy',
+			selectMonths: true,
+			dismissable	: false,
+			autoClose	: true,
+			onSelect 	: function() {
+				var elem = $('#'+this.el.id);
+				
+				elem.addClass('datetime_picker_selected_js');
+				
+				elem.timepicker({
+					defaultTime	: 'now',
+					autoClose	: true,
+					twelveHour	: false,
+					dismissable	: false,
+					onSelect: function(hr, min){
+						var elem = $('#'+this.el.id);
+						elem.attr('selectedTime', (hr + ":" + min).toString());
+					},
+					onCloseEnd: function(){
+						var elem = $('#'+this.el.id);
+						elem.timepicker('destroy').removeClass('datetime_picker_mounted_js');
+						elem.removeAttr("selectedDate");
+						elem.removeAttr("selectedTime");
+						elem.unbind('change');
+						elem.off('change');
+					}
+				}).timepicker('open');
+				
+				elem.unbind('change');
+				elem.off('change');
+				elem.on('change', function(){
+					if(elem.val().indexOf(':') > -1){
+						elem.attr('selectedTime', elem.val().toString());
+						elem.val(elem.attr('selectedDate') + " " + elem.attr('selectedTime'));
+						elem.removeAttr("selectedDate");
+						elem.removeAttr("selectedTime");
+						elem.unbind('click');
+						elem.off('click');
+						elem.unbind('change');
+						elem.off('change');
+					}
+				});
+				elem.attr('selectedDate', elem.val());
+				elem.val(elem.val()+' 00:00');
+				elem.attr('selectedTime', '00:00');
+			},
+			onClose		: function() {
+				var elem = $('#'+this.el.id);
+				if (elem.hasClass('datetime_picker_selected_js')) {
+					elem.datepicker('destroy').removeClass('datetime_picker_mounted_js').removeClass('datetime_picker_selected_js');
+					elem.attr('selectedDate', elem.val());
+					elem.val(elem.val()+' 00:00');
+					elem.attr('selectedTime', '00:00');
+				}
+			},
+		};
+		
+		$('.datetime_picker_js').on('click focus', function(e) {
+			if ($(this).hasClass('datetime_picker_mounted_js')) {
+				$(this).datepicker('close').datepicker('destroy').removeClass('datetime_picker_mounted_js');
+			}
+		});
+		
+		$('.datetime_picker_show_js').click(function(e) {
+			e.preventDefault();
+			var datetime_picker = $(this).closest('.datetime_picker_block_js').find('.datetime_picker_js');
+			datetime_picker.addClass('datetime_picker_mounted_js').datepicker(datetime_picker_options).datepicker('open');
+		});
+	}
+	$('.materialize_select_js').formSelect({});
+	$('.modal').modal({});
+	$('.langs_tabs_js').each(function(){$(this).tabs();});
+	$('#item_form_tabs').tabs({onShow:function(e){
+		setTimeout(function(e){
+			if ($('#'+$(e).attr('id')).find('.langs_tabs_js') && !$('#'+$(e).attr('id')).find('.langs_tabs_js').hasClass('updateTabIndicator_js')) {
+				$('#'+$(e).attr('id')).find('.langs_tabs_js').tabs('updateTabIndicator').addClass('updateTabIndicator_js');
+			}
+		}, 300, e);
+	}});
+	
+	$('#items_sortable').sortable({
+		axis	: 'y',
+		handle	: '.item_sort_handle_js',
+		items	: 'tr.item_sort_js',
+		update	: function() {
+			var array 		= new Array();
+			$('#items_sortable .item_sort_js').each(function(i,elem) {
+				array[array.length] = $(this).attr('data-id');
+			});
+			$.ajax({
+				url			: admin_folder+'update_info/sort_order',
+				data 		: ({array:array, table:table, counter:table_counter, sort_type:'<?=((@$this->sort_type=="DESC")?"DESC":"ASC");?>'}),
+				type 		: "POST",
+				dataType 	: "json",
+				success: function (data) {
+					if (!data.status) {alert_('Sorting error');}
+				},
+				error: function(){alert_("No PHP script");}
+			});
+		}
+	});
+	
+	function content_max_height () {
+		var min_height 		= 0;
+		var min_height_line = $(window).height()+'<br>';
+		$('header, .list_page_filter, .card nav, .card .footer-wrapper, .dataTables_scrollHead').each(function(){
+			min_height += $(this).outerHeight();
+			min_height += parseInt($(this).css('margin-top'));
+			min_height += parseInt($(this).css('margin-bottom'));
+		});
+		$('.dataTables_scrollBody').css('max-height', $(window).height()-min_height-45);
+	}
+
+	$(window).resize(function() {content_max_height ();});
+	$(function() {content_max_height();});
+	
+	function items_filter () {
+		var search = '';
+		$('.items_filter_js').each(function() {
+			var val = $(this).val();
+			var name = $(this).attr('name');
+			if(search==''){
+				search = "?"+name+"="+val;
+			} else {
+				search = search+"&"+name+"="+val;
+			}
+		});
+		location.href = admin_folder+table+search;
+	}
+	$('.items_filter_js').change(function(){
+		items_filter();
+	});
+	
+	$('.form_create input[name="item[name]"]').keyup(function(){
+		var item_name = $(this).val();
+		$('.form_create input[name="item[alias]"]').val(translit(item_name));
+		$('.form_create input[name="item[h1]"].name_auto_js, .form_create input[name="item[title]"].name_auto_js, .form_create input[name="item[seo_title]"].name_auto_js, .form_create input[name="item[og_title].name_auto_js"]').each(function(){
+			$(this).val(item_name);
+		});
+		M.updateTextFields();
+	});
+	
+	$('.form_create input[name^="item_langs"][name$="[name]"]').keyup(function(){
+		var field_lang = $(this).attr('name');
+		field_lang = field_lang.replace('item_langs', '');
+		field_lang = field_lang.replace('[name]', '');
+		var item_name = $(this).val();
+		$('.form_create input[name="item_langs'+field_lang+'[alias]"]').val(translit(item_name));
+		$('.form_create input[name="item_langs'+field_lang+'[h1]"].name_auto_js, .form_create input[name="item_langs'+field_lang+'[title]"].name_auto_js, .form_create input[name="item_langs'+field_lang+'[seo_title]"].name_auto_js, .form_create input[name="item_langs'+field_lang+'[og_title]"].name_auto_js').each(function(){
+			$(this).val(item_name);
+		});
+		M.updateTextFields();
+	});
+	
+	/*************** Required fields ***************/
+
+	function fill_lang_fields_required () {
+		var fill_lang_fields_required_search = false;
+		if ($('.item_form_js').find('*[required]').length>0) {
+			$('.item_form_js').find('*[required]').each(function(){
+				if ($(this).val()=='' && !fill_lang_fields_required_search) { 
+					fill_lang_fields_required_search = true;
+					var content_block 	= $(this).closest('.content_tabs_item').attr('id');
+					var lang_block 		= $(this).closest('.tabs_item').attr('id');
+					var lang_tabs 		= $(this).closest('.tabs_items').prev('.langs_tabs_js').attr('id');
+					$('#item_form_tabs').tabs('select', content_block);
+					$(this).closest('.tabs_items').prev('.langs_tabs_js').tabs('select', lang_block);
+					$(this).focus();
+				}
+			});
+		}
+		if (fill_lang_fields_required_search) {alert_('Fill required fields');}
+	}
+	$('.item_form_js .tabs_items input, .item_form_js .tabs_items select').keydown(function(e){
+		if (e.keyCode == 13) {
+			fill_lang_fields_required ();
+		}
+	});
+	$('.item_form_js [type="submit"]').click(function(e){fill_lang_fields_required ();});
+	$('.item_form_js').submit(function(e){fill_lang_fields_required ();});
+	$('.item_form_submit_js').click(function(e){$('.item_form_js [type="submit"]').click();});
+
+	/*************** Required fields - END ***************/
+});
+
+/*************** Content field ***************/
+
+function input_tabs_sort (el) {
+	var sort_counter	= 1;
+	el.find('.item_sort_js .item_sort_field_js').each(function(i,elem) {
+		$(this).val(sort_counter++);
+	});
+}
+var input_editors = {};
+var input_content_textareas = 1;
+var input_content_photos	= parseInt($('.input-content-item-js .images_choice_block_js').length);
+$('.input-content-textarea-js').each(function(){
+	input_content_textareas++;
+	var textarea_id = 'input-content-textarea-'+input_content_textareas;
+	$(this).attr('id', textarea_id);
+	input_editors[input_content_textareas] = CKEDITOR.replace(textarea_id, {toolbar : 'General'});
+	CKFinder.setupCKEditor(input_editors[input_content_textareas]);
+});
+$('.input-content-tabs-js').on('click', '.item_sort_js', function(e){
+	if (!$(this).hasClass('active')) {
+		$(this).closest('.input-content-tabs-js').find('.item_sort_js.active').removeClass('active');
+		$(this).closest('.input-content-wrapper-js').find('.input-content-item-js').slideUp(200);
+		$(this).addClass('active');
+		$(this).closest('.input-content-wrapper-js').find('.input-content-item-js[data-block-id="'+$(this).attr('data-block-id')+'"]').slideDown(200);
+	}
+});
+$('.input-content-tabs-js').on('click', '.input-content-tabs-delete-js', function(e){
+	e.preventDefault();
+	if (window.confirm('Delete?')) {
+		var block 		= $(this).closest('.item_sort_js');
+		var block_id 	= $(this).closest('.item_sort_js').attr('data-block-id');
+		var wrapper_name= $(this).closest('.input-content-wrapper-js').attr('data-field-name');
+		$(this).closest('.input-content-wrapper-js').find('.input-content-item-js[data-block-id="'+block_id+'"]').hide(200,function(){$(this).remove();});
+		block.hide(200,function(){$(this).remove();});
+		input_tabs_sort ($(this).closest('.input-content-wrapper-js').find('.input-content-tabs-js'));
+		setTimeout(function(wrapper_name){
+			$('.input-content-wrapper-js[data-field-name="'+wrapper_name+'"]').find('.input-content-tabs-js .item_sort_js:first-child').click();
+	}, 100, wrapper_name);
+	}
+});
+
+$('.input-content-tabs-js').each(function(){
+	$(this).sortable({
+		handle	: '.item_sort_handle_js',
+		items	: 'li.item_sort_js',
+		update	: function() {input_tabs_sort ($(this));}
+	});
+});
+
+$('.input-content-add-js').click(function (e) {
+	e.preventDefault();
+	var type 			= $(this).attr('data-type');
+	var type_icon 		= $(this).attr('data-icon');
+	var field_name 		= $(this).closest('.input-content-wrapper-js').attr('data-field-name');
+	var field_counter 	= parseInt($(this).closest('.input-content-wrapper-js').attr('data-field-counter'));
+	var field_content	= false;
+	var field_textarea	= false;
+	var field_images	= false;
+	if (type == 'text') {
+		input_content_textareas++; field_counter++; field_textarea = true;
+		var textarea_id = 'input-content-textarea-'+input_content_textareas;
+		var field_content = `<div class="input-content-item input-content-item-js" data-block-id="`+field_counter+`">
+								<div class="input-field-editor">
+									<textarea id="`+textarea_id+`" class="input-content-textarea-js" name="`+field_name+`[`+field_counter+`][text]"></textarea>
+								</div>
+							</div>`;
+	} else if (type == 'images') {
+		input_content_photos++; field_counter++; field_images = true;
+		var photos_id = 'input-content-photos-'+input_content_photos;
+		var field_content = `<div class="input-content-item input-content-item-js" data-block-id="`+field_counter+`">
+								<div class="upload_images_wrapper">
+									<div class="upload_images_items upload_images_items_js upload_images_items_not_js images_choice_block_js" id="`+photos_id+`" data-name="`+field_name+`[`+field_counter+`]" data-name-video-link="1" data-name-video="1">
+										<div class="upload_images_item upload_images_item_no_sort_js">
+											<a href="#" data-target="input_choice_modal" class="upload_images_block modal-trigger images_choice_link_js">
+												<div class="upload_image_info">
+													<i class="material-icons">collections</i>
+												</div>
+												<i class="upload_loading"></i>
+											</a>
+											<div class="upload_images_item_bottom"><a href="#" class="btn btn-simple btn-block images_choice_link_video_add_js">Add Video</a></div>
+										</div>
+									</div>
+								</div>
+							</div>`;
+	} else if (type == 'chess') {
+		input_content_textareas++; input_content_photos++; field_counter++; field_textarea = true; field_images = true;
+		var textarea_id = 'input-content-textarea-'+input_content_textareas;
+		var photos_id = 'input-content-photos-'+input_content_photos;
+		var field_content = `<div class="input-content-item input-content-item-js" data-block-id="`+field_counter+`">
+								<div class="input-field-editor">
+									<textarea id="`+textarea_id+`" class="input-content-textarea-js" name="`+field_name+`[`+field_counter+`][text]"></textarea>
+								</div>
+								<div class="upload_images_wrapper">
+									<div class="upload_images_items upload_images_items_js upload_images_items_not_js images_choice_block_js" id="`+photos_id+`" data-name="`+field_name+`[`+field_counter+`]" data-name-video-link="1" data-name-video="1">
+										<div class="upload_images_item upload_images_item_no_sort_js">
+											<a href="#" data-target="input_choice_modal" class="upload_images_block modal-trigger images_choice_link_js">
+												<div class="upload_image_info">
+													<i class="material-icons">collections</i>
+												</div>
+												<i class="upload_loading"></i>
+											</a>
+											<div class="upload_images_item_bottom"><a href="#" class="btn btn-simple btn-block images_choice_link_video_add_js">Add Video</a></div>
+										</div>
+									</div>
+								</div>
+							</div>`;
+	} else if (type == 'event') {
+		var field_id = $(this).closest('.input-content-wrapper-js').attr('id');
+		input_content_textareas++; field_counter++; field_textarea = true;
+		var textarea_id = 'input-content-textarea-'+input_content_textareas;
+		var field_content = `<div class="input-content-item input-content-item-js" data-block-id="`+field_counter+`">
+								<div class="input-field-checkbox">
+									<label>
+										<input type="checkbox" name="`+field_name+`[`+field_counter+`][intermission]" class="filled-in">
+										<span></span>
+										After intermission
+									</label>
+								</div>
+								<div class="input-field form_input_item_js">
+									<input type="text" id="`+field_id+`-events_title-`+field_counter+`" class="autocomplete" name="`+field_name+`[`+field_counter+`][title]">
+									<label for="`+field_id+`-events_title-`+field_counter+`">Title</label>
+								</div>
+								<div class="input-field form_input_item_js">
+									<input type="text" id="`+field_id+`-events_subtitle-`+field_counter+`" class="autocomplete" name="`+field_name+`[`+field_counter+`][subtitle]">
+									<label for="`+field_id+`-events_subtitle-`+field_counter+`">SubTitle</label>
+								</div>
+								<div class="input-field form_input_item_js">
+									<select class="js-data-example-ajax select_2_simple select_2_js select_2_multiple_js" name="`+field_name+`[`+field_counter+`][persons][]" id="`+field_id+`-events_persons-`+field_counter+`" data-table="persons" data-empty="1" multiple></select>
+									<label for="`+field_id+`-events_persons-`+field_counter+`">Persons</label>
+								</div>
+								<div class="input-field-editor">
+									<textarea id="`+textarea_id+`" class="input-content-textarea-js" name="`+field_name+`[`+field_counter+`][text]"></textarea>
+								</div>
+							</div>`;
+		
+	}
+	
+	if (field_content) {
+		$(this).closest('.input-content-wrapper-js').attr('data-field-counter', field_counter);
+		var tab  = `<li class="item_sort_js" data-block-id="`+field_counter+`">
+						<i class="material-icons item_sort_handle item_sort_handle_js">drag_indicator</i>
+						<input type="text" name="`+field_name+`[`+field_counter+`][name]" value="">
+						<input type="hidden" name="`+field_name+`[`+field_counter+`][type]" value="`+type+`">
+						<input type="hidden" name="`+field_name+`[`+field_counter+`][sort_order]" class="item_sort_field_js" value="">
+						<i class="material-icons">`+type_icon+`</i>
+						<a href="#" class="input-content-tabs-delete-js"><i class="material-icons">clear</i></a>
+					</li>`;
+		$(this).closest('.input-content-wrapper-js').find('.input-content-tabs-js').prepend(tab);
+		$(this).closest('.input-content-wrapper-js').find('.input-content-items-js').append(field_content);
+		$(this).closest('.input-content-wrapper-js').find('.input-content-tabs-js .item_sort_js:first-child').click();
+		
+		if (field_textarea) {
+			input_editors[input_content_textareas] = CKEDITOR.replace(textarea_id, {toolbar : 'General'});
+			CKFinder.setupCKEditor(input_editors[input_content_textareas]);
+		}
+		
+		if (type == 'event') {
+			$(function(){
+				$('.input-content-items-js').find('.select_2_js').each(function(){
+					$(this).select2({
+						ajax: {
+							dataType	: 'json',
+							type		: 'POST',
+							quietMillis	: 50,
+							url			: admin_folder+'update_info/search_select2',
+							data		: function (data) {
+								return {
+									empty	: $(this).attr('data-empty'),
+									table	: $(this).attr('data-table'),
+									name	: $(this).attr('name'),
+									query	: data.term,
+								};
+							},
+							results: function (data) {
+								alert_(error);
+								return {
+									results: $.map(data, function (item) {
+										return {
+											text: item.completeName,
+											slug: item.slug,
+											id: item.id
+										}
+									})
+								};
+							}
+						}
+					});
+					if ($(this).hasClass('select_2_multiple_js')) {
+						$(this).parent().find('.select2-selection__rendered').sortable({
+							containment: 'parent',
+							update: function() {
+								var new_options = '';
+								$(this).find('li').each(function(){
+									new_options += $(this).closest('.form_input_item_js').find('select option:contains(\''+$(this).attr('title')+'\')').prop('outerHTML');
+								});
+								$(this).closest('.form_input_item_js').find('select').html(new_options);
+								$(this).closest('.form_input_item_js').find('select').find('option').attr('selected', 'selected');
+								$(this).closest('.form_input_item_js').find('select').trigger('change.select2');
+							}
+						});
+					}
+				});
+			});
+		}
+		if (field_images) {
+			$(this).closest('.input-content-wrapper-js').find('.upload_images_items_not_js').each(function(){
+				$(this).sortable({handle:'.upload_images_item_handle_js', cancel:'.upload_images_item_no_sort_js', cursor:'move'});
+				$(this).removeClass('upload_images_items_not_js');
+			});
+		}
+		input_tabs_sort ($(this).closest('.input-content-wrapper-js').find('.input-content-tabs-js'));
+	} else {
+		alert_('Type of content is not defined');
+	}
+});
+
+/*************** Content field - END ***************/

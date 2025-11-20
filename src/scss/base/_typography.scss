@@ -1,0 +1,43 @@
+@import url("/assets/site/css/fonts/gilroy/stylesheet.css");
+
+body,
+input,
+select,
+textarea,
+button {
+  font-family: "Gilroy";
+}
+
+a {
+  user-select: auto !important;
+  color: var(--color_1);
+}
+
+.title_big,
+.article_page_title {
+  text-align: center;
+  padding-bottom: 0;
+  font-size: 5em;
+  font-weight: 900;
+  text-transform: uppercase;
+  background: none;
+}
+
+@media screen and (max-width: 767px) {
+  .title_big,
+  .article_page_title {
+    font-size: 3em;
+  }
+}
+
+.content_text blockquote {
+  background: none;
+}
+
+.main_slide_title {
+  display: none !important;
+}
+
+.text_center {
+  text-align: center;
+}

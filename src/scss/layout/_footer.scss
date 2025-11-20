@@ -1,0 +1,52 @@
+.footer_title {
+  display: none;
+}
+
+.footer_socials ul {
+  justify-content: space-evenly;
+}
+
+.footer_socials svg {
+  max-height: 50px;
+}
+
+.footer_socials ul li a svg g path {
+  transition: all 0.2s ease-in-out;
+}
+
+.footer_socials ul li a:hover svg g path {
+  fill: var(--color_1) !important;
+}
+
+.notifications_bottom {
+  display: none;
+}
+
+.footer_socials svg {
+  max-height: 50px;
+}
+
+.footer_socials ul li a svg g path {
+  transition: all 0.2s ease-in-out;
+}
+
+.footer_socials ul li a:hover svg g path {
+  fill: var(--color_1) !important;
+}
+
+.footer_socials ul li {
+  width: fit-content;
+}
+
+.footer_socials ul {
+  flex-wrap: wrap;
+}
+
+a[alt="Website"] svg path {
+  fill: #fff !important;
+}
+
+a[alt="Website"]:hover svg path {
+  fill: var(--color_1) !important;
+  transition: 0.3s;
+}

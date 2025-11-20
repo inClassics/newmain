@@ -1,0 +1,44 @@
+.calendar_filter_wrapper {
+  // display: none;
+}
+
+@media screen and (max-width: 767px) {
+  .events_item__1 .events_item_left_block,
+  .events_item__1 .events_item_content {
+    text-align: center;
+  }
+}
+
+.show_past_events_btn__container {
+  margin-top: 50px;
+}
+
+.dms {
+  &__years {
+    display: flex;
+    gap: 20px;
+  }
+
+  &__year {
+    &.active {
+      color: red;
+    }
+  }
+
+  &__months {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  &__month {
+    cursor: pointer;
+    &.active {
+      color: red;
+    }
+    &--empty {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  }
+}

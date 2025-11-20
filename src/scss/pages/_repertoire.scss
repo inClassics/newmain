@@ -1,0 +1,47 @@
+.ig__repertoire ul {
+  columns: 250px 3;
+  column-gap: 40px;
+}
+
+.ig__repertoire-letters {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.ig__repertoire-letters p {
+  padding-right: 20px;
+}
+
+.ig__no-dot-li:before {
+  content: "" !important;
+}
+
+.ig__no-dot-li {
+  font-weight: 600;
+  font-size: 1.2em;
+}
+
+.repertoire-links-container {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  justify-items: center;
+}
+
+.content_text .repertoire-links__link {
+  margin-top: 15px;
+}
+
+.ic__input-text-search-box:focus::placeholder {
+  opacity: 0.3;
+}
+
+.ic__input-text-search-box:focus:-ms-input-placeholder {
+  opacity: 0.3;
+}
+
+.ic__input-text-search-box:focus::-ms-input-placeholder {
+  opacity: 0.3;
+}

@@ -1,0 +1,39 @@
+@import "general.css";
+
+/****************** LOGIN *******************/
+
+.form_result {text-align:center;}
+.form_result>*{margin-bottom: 15px;font-size:16px;display:none;}
+
+.form_result_success	{color:green;}
+.form_result_error		{color:#c90000;}
+
+.login_page {}
+.login_page_inner {
+	display: -moz-flex;
+    display: -ms-flex;
+    display: -o-flex;
+    display: -webkit-box;
+    display: -moz-box;
+    display: -ms-flexbox;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-pack: justify;
+    -ms-flex-pack: justify;
+    -webkit-justify-content: center;
+    justify-content: center;
+	align-items:center;
+    position: relative;
+    min-height: calc(100vh - 40px);
+	margin:20px 15px;
+}
+.login_page_content {max-width:360px;margin:0px auto;}
+.login_page_content_head {text-align:center;}
+.login_page_link {
+	font-weight:bold;
+	color:var(--color_3);
+	text-transform:uppercase;
+}
+.login_page_link:hover {color:var(--color_1);}
+
+/****************** LOGIN - END *******************/
